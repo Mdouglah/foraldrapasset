@@ -936,7 +936,7 @@
                 <span class="example" data-question="Vad är ett åtgärdsprogram?">Vad är ett åtgärdsprogram?</span>
             </div>
             <div class="chat-input-row">
-                <input type="text" id="chatInput" placeholder="Skriv din fråga här..." />
+                <input type="text" id="chatInput" aria-label="Skriv din fråga" placeholder="Skriv din fråga här..." />
                 <button id="sendBtn">Skicka</button>
             </div>
             <div class="chat-response" id="chatResponse">
@@ -1080,34 +1080,34 @@
                 </div>
 
                 <div class="feedback-field">
-                    <label class="feedback-label">Vad berättar barnet själv?</label>
+                    <label class="feedback-label" for="mdChildSays">Vad berättar barnet själv?</label>
                     <textarea id="mdChildSays" rows="3"></textarea>
                 </div>
 
                 <div class="feedback-field">
                     <label class="feedback-label">Mitt barns styrkor</label>
-                    <input type="text" id="mdStrengthGood" placeholder="Mitt barn är bra på..." style="width:100%; margin-bottom:8px; border:1px solid var(--fp-line); border-radius:8px; padding:9px 12px; font-family:'DM Sans',sans-serif; font-size:14px;">
-                    <input type="text" id="mdStrengthSafe" placeholder="Mitt barn känner sig tryggt när..." style="width:100%; margin-bottom:8px; border:1px solid var(--fp-line); border-radius:8px; padding:9px 12px; font-family:'DM Sans',sans-serif; font-size:14px;">
-                    <input type="text" id="mdStrengthMotivate" placeholder="Mitt barn blir motiverat av..." style="width:100%; border:1px solid var(--fp-line); border-radius:8px; padding:9px 12px; font-family:'DM Sans',sans-serif; font-size:14px;">
+                    <input type="text" id="mdStrengthGood" aria-label="Mitt barns styrkor: Mitt barn är bra på" placeholder="Mitt barn är bra på..." style="width:100%; margin-bottom:8px; border:1px solid var(--fp-line); border-radius:8px; padding:9px 12px; font-family:'DM Sans',sans-serif; font-size:14px;">
+                    <input type="text" id="mdStrengthSafe" aria-label="Mitt barns styrkor: Mitt barn känner sig tryggt när" placeholder="Mitt barn känner sig tryggt när..." style="width:100%; margin-bottom:8px; border:1px solid var(--fp-line); border-radius:8px; padding:9px 12px; font-family:'DM Sans',sans-serif; font-size:14px;">
+                    <input type="text" id="mdStrengthMotivate" aria-label="Mitt barns styrkor: Mitt barn blir motiverat av" placeholder="Mitt barn blir motiverat av..." style="width:100%; border:1px solid var(--fp-line); border-radius:8px; padding:9px 12px; font-family:'DM Sans',sans-serif; font-size:14px;">
                 </div>
 
                 <div class="feedback-field">
-                    <label class="feedback-label">Vad fungerar just nu?</label>
+                    <label class="feedback-label" for="mdWorks">Vad fungerar just nu?</label>
                     <textarea id="mdWorks" rows="2"></textarea>
                 </div>
 
                 <div class="feedback-field">
-                    <label class="feedback-label">Vad fungerar inte?</label>
+                    <label class="feedback-label" for="mdNotWorks">Vad fungerar inte?</label>
                     <textarea id="mdNotWorks" rows="2"></textarea>
                 </div>
 
                 <div class="feedback-field">
-                    <label class="feedback-label">Vad vill vi att skolan undersöker?</label>
+                    <label class="feedback-label" for="mdInvestigate">Vad vill vi att skolan undersöker?</label>
                     <textarea id="mdInvestigate" rows="2"></textarea>
                 </div>
 
                 <div class="feedback-field">
-                    <label class="feedback-label">Förslag på nästa steg</label>
+                    <label class="feedback-label" for="mdNextStep">Förslag på nästa steg</label>
                     <textarea id="mdNextStep" rows="2"></textarea>
                 </div>
 
