@@ -616,7 +616,8 @@
             margin-bottom: 6px;
         }
         .feedback-field select,
-        .feedback-field textarea {
+        .feedback-field textarea,
+        .feedback-field input[type="text"] {
             width: 100%;
             border: 1px solid var(--fp-line);
             border-radius: 8px;
@@ -628,9 +629,19 @@
             resize: vertical;
         }
         .feedback-field select:focus,
-        .feedback-field textarea:focus {
+        .feedback-field textarea:focus,
+        .feedback-field input[type="text"]:focus {
             outline: none;
             border-color: var(--fp-accent);
+        }
+        /* Etikett som bara skärmläsare hör */
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
         }
         .scale-row {
             display: flex;
@@ -795,7 +806,7 @@
 
         /* Rundade kort och fält */
         .chat-prompt, .chat-response, .reaction-result { border-radius: var(--n-radius); }
-        .reaction-list .reaction-item, .feedback-field select, .feedback-field textarea, .scale-option label,
+        .reaction-list .reaction-item, .feedback-field select, .feedback-field textarea, .feedback-field input[type="text"], .scale-option label,
         .modal-disclaimer, .chat-response .answer .box, .reaction-result .result-answer .box, .news { border-radius: var(--n-radius-sm); }
 
         /* Tillgänglighet */
@@ -946,7 +957,7 @@
 
                 <div id="unansweredWidget" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid var(--fp-line);">
                     <div id="unansweredForm">
-                        <label class="feedback-label" style="margin-bottom:6px; display:block;">Vill du ha ett personligt svar? Skicka frågan till oss med mejl.</label>
+                        <div class="feedback-label" style="margin-bottom:6px; display:block;">Vill du ha ett personligt svar? Skicka frågan till oss med mejl.</div>
                         <p style="font-size:13px; color:var(--fp-ink-note); margin:0 0 10px;">Ditt mejlprogram öppnas med frågan ifylld. Mejlet skickas från din egen mejladress och är alltså <strong>inte anonymt</strong>.</p>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
                             <button id="sendUnansweredBtn" style="background:var(--fp-accent); color:var(--fp-on-accent); border:none; border-radius:40px; padding:8px 18px; font-size:13px; font-weight:500; cursor:pointer; font-family:'DM Sans',sans-serif;">Skicka frågan till oss</button>
@@ -1067,7 +1078,7 @@
                 </p>
 
                 <div class="feedback-field">
-                    <label class="feedback-label">Vad ser vi hemma? (flera val möjliga)</label>
+                    <div class="feedback-label">Vad ser vi hemma? (flera val möjliga)</div>
                     <div class="check-row">
                         <label><input type="checkbox" class="mdCheck" value="Morgonen är svår"> Morgonen är svår</label>
                         <label><input type="checkbox" class="mdCheck" value="Ångest"> Ångest</label>
@@ -1085,10 +1096,13 @@
                 </div>
 
                 <div class="feedback-field">
-                    <label class="feedback-label">Mitt barns styrkor</label>
-                    <input type="text" id="mdStrengthGood" aria-label="Mitt barns styrkor: Mitt barn är bra på" placeholder="Mitt barn är bra på..." style="width:100%; margin-bottom:8px; border:1px solid var(--fp-line); border-radius:8px; padding:9px 12px; font-family:'DM Sans',sans-serif; font-size:14px;">
-                    <input type="text" id="mdStrengthSafe" aria-label="Mitt barns styrkor: Mitt barn känner sig tryggt när" placeholder="Mitt barn känner sig tryggt när..." style="width:100%; margin-bottom:8px; border:1px solid var(--fp-line); border-radius:8px; padding:9px 12px; font-family:'DM Sans',sans-serif; font-size:14px;">
-                    <input type="text" id="mdStrengthMotivate" aria-label="Mitt barns styrkor: Mitt barn blir motiverat av" placeholder="Mitt barn blir motiverat av..." style="width:100%; border:1px solid var(--fp-line); border-radius:8px; padding:9px 12px; font-family:'DM Sans',sans-serif; font-size:14px;">
+                    <div class="feedback-label">Mitt barns styrkor</div>
+                    <label class="visually-hidden" for="mdStrengthGood">Mitt barns styrkor: Mitt barn är bra på</label>
+                    <input type="text" id="mdStrengthGood" placeholder="Mitt barn är bra på..." style="margin-bottom:8px;">
+                    <label class="visually-hidden" for="mdStrengthSafe">Mitt barns styrkor: Mitt barn känner sig tryggt när</label>
+                    <input type="text" id="mdStrengthSafe" placeholder="Mitt barn känner sig tryggt när..." style="margin-bottom:8px;">
+                    <label class="visually-hidden" for="mdStrengthMotivate">Mitt barns styrkor: Mitt barn blir motiverat av</label>
+                    <input type="text" id="mdStrengthMotivate" placeholder="Mitt barn blir motiverat av...">
                 </div>
 
                 <div class="feedback-field">
