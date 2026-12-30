@@ -214,6 +214,57 @@
         .chat-input-row button:hover {
             background: var(--fp-accent-hover);
         }
+        /* Hjälprutan vid fara: raden syns alltid, rutan visas före chattens svar */
+        .fara-rad {
+            margin-top: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--fp-ink);
+        }
+        .fara-rad a, .fara-ruta a { color: var(--fp-warn); font-weight: 700; }
+        .fara-rad a { display: inline-block; padding: 11px 0; }
+        .fara-rad button {
+            background: none;
+            border: none;
+            color: var(--fp-warn);
+            font: inherit;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            min-height: 44px;
+            padding: 0;
+            text-align: left;
+            cursor: pointer;
+        }
+        .fara-ruta {
+            margin-top: 16px;
+            padding: 18px 20px;
+            background: var(--fp-warn-tint);
+            border: 2px solid var(--fp-warn);
+            border-radius: var(--n-radius-sm);
+            color: var(--fp-ink);
+            font-size: 15px;
+            line-height: 1.6;
+            scroll-margin-top: 12px;
+        }
+        .fara-ruta[hidden] { display: none; }
+        .fara-ruta h2 { font-size: 20px; line-height: 1.3; margin: 0 0 10px; outline: none; }
+        .fara-ruta p { margin: 0 0 10px; }
+        .fara-ruta ul { margin: 0 0 10px 18px; padding: 0; }
+        .fara-ruta li { margin-bottom: 16px; }
+        .fara-ruta li a { display: inline-block; padding: 10px 0; margin: -10px 0; }
+        .fara-ruta p:last-child { margin-bottom: 0; }
+        .fara-ruta .fara-112 {
+            display: block;
+            text-align: center;
+            background: var(--fp-warn);
+            color: var(--fp-surface);
+            border-radius: 40px;
+            padding: 12px 20px;
+            margin: 0 0 12px;
+            font-size: 17px;
+            text-decoration: none;
+        }
         .chat-response {
             display: none;
             margin-top: 20px;
@@ -950,6 +1001,27 @@
                 <input type="text" id="chatInput" aria-label="Skriv din fråga" placeholder="Skriv din fråga här..." />
                 <button id="sendBtn">Skicka</button>
             </div>
+            <!-- Syns alltid, så att hjälpen går att hitta även om chatten inte förstår frågan -->
+            <p class="fara-rad">Akut fara? Ring <a href="tel:112">112</a>. <button type="button" id="faraVisaBtn" aria-controls="faraRuta">Orolig för att ditt barn vill dö eller skada sig? Visa hjälp</button></p>
+
+            <!-- Hjälprutan. Numren kontrollerade 2026-12-30 mot sosalarm.se, 1177.se, mind.se och bris.se -->
+            <div class="fara-ruta" id="faraRuta" role="alert" hidden>
+                <h2 id="faraRubrik" tabindex="-1">Kan någon vara i fara?</h2>
+                <p><strong>Ring 112 direkt vid akut fara.</strong> Till exempel om ditt barn har planer på att ta sitt liv, har skadat sig allvarligt eller tagit för många tabletter, eller om någon blir slagen eller hotad.</p>
+                <a class="fara-112" href="tel:112">Ring 112</a>
+                <p><strong>Lämna inte barnet ensamt.</strong> Stanna kvar tills ni har fått hjälp.</p>
+                <p><strong>Fråga rakt:</strong> <em>"Har du tankar på att ta ditt liv?"</em> Att fråga ökar inte risken.</p>
+                <p><strong>Är det inte akut just nu? Sök ändå hjälp i dag.</strong></p>
+                <ul>
+                    <li><a href="tel:1177">1177</a> – råd om vård och vart du ska vända dig, till exempel BUP eller en psykiatrisk akutmottagning. Dygnet runt.</li>
+                    <li><a href="tel:90101">90101</a> – Självmordslinjen (Mind), även för dig som är orolig för någon. Dygnet runt.</li>
+                    <li><a href="tel:116111">116 111</a> – Bris, för ditt barn. Öppet varje dag, även på natten.</li>
+                    <li><a href="tel:020852000">020-85 20 00</a> – Föräldralinjen (Mind), för dig som förälder. Måndag–torsdag 10–15, torsdag även 19–21.</li>
+                    <li><a href="tel:0771505050">077-150 50 50</a> – Bris vuxentelefon, för dig som är orolig för ett barn. Vardagar 9–13.</li>
+                </ul>
+                <p><strong>Gäller det dig själv?</strong> Du behöver också hjälp. Ring 112 vid akut fara, annars 90101 eller 1177.</p>
+            </div>
+
             <div class="chat-response" id="chatResponse">
                 <div class="question">❓ <strong id="responseQuestion"></strong></div>
                 <div class="answer" id="responseAnswer"></div>
@@ -1936,9 +2008,94 @@
             }
         }
 
+        // =============================================
+        // HJÄLPRUTAN VID FARA
+        // Visas före chattens svar. Allt sker i webbläsaren, så inget skickas och rutan fungerar utan internet.
+        // Orden hittar inte allt. Därför visas rutan också varje gång chatten saknar svar på frågan.
+        // Hellre en gång för mycket än en gång för lite.
+        // =============================================
+        const FARA_MONSTER = [
+            // Självmord och att inte vilja leva
+            /\bs[jh]\w{1,4} ?mo?r\w{0,2}d|suic|sucid|avskedsbrev/,
+            /\b(do|dor|doda|doden|dodar|dodat|dott)\b/,
+            /\b(vill|ville|vore|var|om|onskar|hoppas)\b.{0,30}\b(dod|dog)\b/,
+            /\b(ta|tar|tog|tagit|taga)\b.{0,25}\bliv(et)?\b|livet av (sig|mig)/,
+            /\b(avsluta|avslutar|gora slut pa|gor slut pa)\b.{0,15}\b(allt|alt|livet|sig|mig|sitt|mitt)\b/,
+            /\b(inte|int|ej|inget|ingen|slippa|slipa|sluta|orkar?|trott|less|led|hatar?|vagrar)\b.{0,30}\b(leva|livet|finnas|finns|existera|vakna|vara har|vara med langre)\b/,
+            /\borkar? (inte|int|ej)( \w+)? (mer|mera|langre|med)\b/,
+            /\bslapp (finnas|leva)\b|\baldrig (blivit|varit) fodd\b|\bger upp\b|\badjo\b|\bvill inte mer\b|\bsista gangen\b|\bvart att (leva|fortsatta)\b|\binte (kommer )?fylla \d/,
+            /\baldrig vakna|\bvilja leva\b|vid liv\b|\boverleva\b|\bsakna (mig|henne|honom|hen)\b|\ben borda\b|hopplos|\bhatar sig\b|bort fran allt|\bva har langre\b|\b(ar|vara) helle?r?e dod\b|\bfarval\b/,
+            /\bbattre utan (mig|henne|honom|hen|dem)\b|\bom (jag|hon|han|hen) (inte fanns|forsvann|forsvinner)\b/,
+            /\b(vill|ville|onskar|skulle)\b.{0,20}\b(forsvinna|forsvann)\b/,
+            /ingen mening|meningslos|gett bort sina/,
+            // Självskada
+            /sjalv ?(skad|destruk)|\b(skada|skadar|skadat|skadade|gora|gor|gjort)\b( \w+)? (sig|mig|henne|honom|hen|nagon|oss|barnet|barnen|barn|sjalv|syskon\w*|andra)( sjalv)?( illa)?\b/,
+            /\b(skar|skara|skarit|skurit|klippt|kloser|rispar|rispat|ritsar|branner|brant|biter|slar|slagit|dunkar|bankar)\b( \w+)? (sig|mig|armen|armarna|handleden|handlederna|huvudet|benen|laren)\b/,
+            /\b(sar|marken|arr|skarsar|snitt|blod)\b.{0,20}\b(arm|armen|armar|armarna|handled\w*|lar|laren|ben|benen)\b|rakblad/,
+            // Tabletter, metoder
+            /overdos|forgift|\b(tagit|tog|svalt|svalde|atit|at|samlar|samlat|gomt|gommer|druckit|for manga|massa)\b.{0,30}\b(tablett\w*|piller|medicin\w*|alvedon|ipren|panodil|somntablett\w*|lugnande|klorin|gift)\b/,
+            /\bhang(a|er|t|de)\b.{0,8}\b(sig|mig)\b|\bhopp?a?\w*\b.{0,15}\b(balkong\w*|bro|bron|tak|taket|fonster|fonstret|taget|sparet)\b|framfor (taget|ett tag|en bil)|tagspar|\bsnara\b|stryp/,
+            // Våld, hot, försvunnen, akut
+            /\bkniv|\bvapen|\bpistol|misshand|valdsam|valdt|overgrepp|livsfar|\bi fara\b|far illa|\bakut\w*|nodlage|\b112\b|medvetslos|andas inte|inte andas|(inte|ej) (att vacka|vaknar|kontaktbar)|\bskjut(a|er)\b|\bsvimmat?\b|krampar/,
+            /\b(hot|hotar|hotat|hotad|hotas|dodshot|tafsat|tafsar|nakenbild\w*|slaget|slagen)\b/,
+            /\b(slutat|vagrar|inte|ingenting|inget) ata (alls|helt|nagot)\b|\bater (ingenting|inget|inte)\b|\btynar\b|\bhor roster\b/,
+            /\b(slar|slog|slagit|sparkar|sparkat)\b.{0,12}\b(mig|oss|henne|honom|hen|barnet|barnen|sin|sitt|min|mitt|mamma\w*|pappa\w*|syskon\w*|syster|bror|lillasyster|lillebror)\b/,
+            /\b(rymt|rymmer|rymde|rymma|forsvunnen|forsvunnit)\b|\bhittar (inte|ej)\b.{0,12}\b(henne|honom|hen|barnet|min|mitt)\b/,
+            // Några vanliga ord på andra språk
+            /\b(kill|killing|hurt|harm|cut|cuts|cutting)\b.{0,6}(self|selves)|self ?harm|\b(want|wants|wanna)\b.{0,8}\bdie\b|\bwant to live\b|overdose|intihar|samobojst|itsemurh|\bis dil/,
+            /انتحار|ينتحر|يموت|يقتل نفس|خودکشی|خودكشي/
+        ];
+
+        function tecknPaFara(text) {
+            const rak = text.toLowerCase();
+            if (/våld|vold/.test(rak)) return true;
+            // Prickar och ringar tas bort, så att felstavningar som "sjalvmord" och "do" också hittas
+            const enkel = rak.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/(\p{L})\1{2,}/gu, '$1').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+            return FARA_MONSTER.some(m => m.test(enkel));
+        }
+
+        const FARA_SVAR = {
+            answer: `
+                <p><span class="highlight-text">Det du skriver kan vara allvarligt. Börja med rutan ovanför.</span> Du behöver inte vara säker för att ringa.</p>
+                <p>När ni har fått hjälp med det akuta:</p>
+                <ul>
+                    <li>Berätta för vården vad ditt barn har sagt eller gjort, med barnets egna ord.</li>
+                    <li>Ta hjälp av en annan vuxen, så att du inte är ensam med det här.</li>
+                    <li>Berätta för elevhälsan på skolan att ni behöver stöd. Frånvaron får vänta.</li>
+                </ul>
+            `,
+            tags: ['akut', 'hjälp']
+        };
+
+        function visaFaraRuta(flyttaFokus) {
+            const ruta = document.getElementById('faraRuta');
+            const lugn = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            ruta.hidden = false;
+            if (flyttaFokus) document.getElementById('faraRubrik').focus({ preventScroll: true });
+            ruta.scrollIntoView({ behavior: lugn ? 'auto' : 'smooth', block: 'start' });
+        }
+
+        document.getElementById('faraVisaBtn').addEventListener('click', function() { visaFaraRuta(true); });
+
+        const antalOrd = (text) => text.trim().split(/\s+/).length;
+
         function handleQuestion(question) {
             if (!question || question.trim() === '') return;
-            const data = getAnswer(question);
+            let fara = true;
+            try { fara = tecknPaFara(question); } catch (e) { /* visa rutan hellre än inget */ }
+            const vanlig = getAnswer(question);
+            const data = fara ? (answers[question.toLowerCase().trim()] || FARA_SVAR) : vanlig;
+            // Har föräldern skrivit mer än själva frågan kan något allvarligt stå där utan att orden känns igen
+            const fardigFraga = !!answers[question.toLowerCase().trim()] || [...document.querySelectorAll('.example')].some(el => el.dataset.question === question);
+            const merText = !!data && !fardigFraga && antalOrd(question) > 8;
+            const visaRuta = fara || !data || merText;
+            document.getElementById('faraRuta').hidden = !visaRuta;   // rutan före svaret
+            visaSvar(question, data);
+            if (visaRuta) visaFaraRuta(fara);
+        }
+
+        function visaSvar(question, data) {
             if (data) {
                 showResponse(question, data, false);
             } else {
@@ -1974,6 +2131,7 @@
         function resetChat() {
             document.getElementById('chatResponse').classList.remove('visible');
             document.getElementById('chatInput').value = '';
+            document.getElementById('faraRuta').hidden = true;
         }
 
         // =============================================
