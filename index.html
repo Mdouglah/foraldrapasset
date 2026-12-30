@@ -223,7 +223,8 @@
         }
         .fara-rad a, .fara-ruta a { color: var(--fp-warn); font-weight: 700; }
         .fara-rad a { display: inline-block; padding: 11px 0; }
-        .fara-rad button {
+        .fara-i-svar { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
+        .fara-rad button, .fara-i-svar button {
             background: none;
             border: none;
             color: var(--fp-warn);
@@ -2080,7 +2081,8 @@
 
         const antalOrd = (text) => text.trim().split(/\s+/).length;
 
-        function handleQuestion(question) {
+        // klickad = föräldern valde en av de färdiga frågorna i stället för att skriva själv
+        function handleQuestion(question, klickad) {
             if (!question || question.trim() === '') return;
             let fara = true;
             try { fara = tecknPaFara(question); } catch (e) { /* visa rutan hellre än inget */ }
@@ -2093,6 +2095,20 @@
             document.getElementById('faraRuta').hidden = !visaRuta;   // rutan före svaret
             visaSvar(question, data);
             if (visaRuta) visaFaraRuta(fara);
+            else if (!klickad) laggTillFaraRad();
+        }
+
+        // Kort rad överst i svaret när rutan inte visas, så att hjälpen syns även om orden inte kändes igen
+        function laggTillFaraRad() {
+            const rad = document.createElement('p');
+            const knapp = document.createElement('button');
+            rad.className = 'fara-i-svar';
+            knapp.type = 'button';
+            knapp.textContent = 'Är du orolig för att ditt barn vill dö eller skada sig? Visa hjälp';
+            knapp.setAttribute('aria-controls', 'faraRuta');
+            knapp.addEventListener('click', function() { visaFaraRuta(true); });
+            rad.appendChild(knapp);
+            document.getElementById('responseAnswer').prepend(rad);
         }
 
         function visaSvar(question, data) {
@@ -2421,7 +2437,7 @@
             el.addEventListener('click', function() {
                 const question = this.dataset.question;
                 document.getElementById('chatInput').value = question;
-                handleQuestion(question);
+                handleQuestion(question, true);
             });
         });
 
